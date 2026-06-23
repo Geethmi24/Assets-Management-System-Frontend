@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    image: node:18
+    working_dir: /usr/src/app
+    volumes:
+      - ./backend:/usr/src/app
+    environment:
+      - NODE_ENV=development
+    env_file:
+      - ./backend/.env
+    ports:
+      - '5000:5000'
+    depends_on:
+      - mongo
+    command: sh -c "cd /usr/src/app && npm install --no-audit --no-fund && node server.js"
+
+  frontend:
+    image: node:18
+    working_dir: /usr/src/app
+    volumes:
+      - ./frontend:/usr/src/app
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    env_file:
+      - ./frontend/.env
+    ports:
+      - '5173:5173'
+    depends_on:
+      - backend
+    command: sh -c "cd /usr/src/app && npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
+
+volumes:
+  mongo-data:
+    driver: local
