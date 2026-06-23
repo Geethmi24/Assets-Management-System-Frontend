@@ -1,0 +1,27 @@
+{
+  "name": "mega-pharma-asset-manager-backend",
+  "version": "1.0.0",
+  "description": "Enterprise-grade Smart Asset Management backend for Mega Pharma",
+  "main": "server.js",
+  "scripts": {
+    "start": "node -r ../scripts/patch-util.cjs server.js",
+    "dev": "nodemon --exec \"node -r ../scripts/patch-util.cjs\" server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.0.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.7",
+    "qrcode": "^1.5.3",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

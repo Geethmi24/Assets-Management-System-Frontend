@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #121212;
+  color: #FFFFFF;
+  font-family: 'Outfit', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.theme-light,
+body.theme-light {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+html.theme-light {
+  --bg-main: #FFFFFF;
+  --sidebar-dark: #F8FAFC;
+  --cards-gray: #F8FAFC;
+  --text-main: #000000;
+  --text-secondary: #374151;
+  --border-color: #D1D5DB;
+}
+
+html.theme-dark,
+body.theme-dark {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+html.theme-dark {
+  --bg-main: #121212;
+  --sidebar-dark: #1E1E1E;
+  --cards-gray: #2A2A2A;
+  --text-main: #FFFFFF;
+  --text-secondary: #B0B0B0;
+  --border-color: #374151;
+}
+
+.bg-bg-main { background-color: var(--bg-main) !important; }
+.bg-sidebar-dark { background-color: var(--sidebar-dark) !important; }
+.bg-cards-gray { background-color: var(--cards-gray) !important; }
+.text-text-main { color: var(--text-main) !important; }
+.text-text-secondary { color: var(--text-secondary) !important; }
+.border-cards-gray { border-color: var(--border-color) !important; }
+
+html.theme-light [class*="bg-slate-"] {
+  background-color: #F8FAFC !important;
+}
+
+html.theme-light .bg-sidebar-dark\/95,
+html.theme-light .bg-sidebar-dark\/80,
+html.theme-light .bg-sidebar-dark\/60 {
+  background-color: rgba(248, 250, 252, 0.95) !important;
+}
+
+html.theme-light .bg-cards-gray\/95,
+html.theme-light .bg-cards-gray\/80,
+html.theme-light .bg-cards-gray\/60 {
+  background-color: rgba(248, 250, 252, 0.80) !important;
+}
+
+html.theme-light .bg-slate-900,
+html.theme-light .bg-slate-950,
+html.theme-light .bg-slate-950\/70,
+html.theme-light .bg-slate-950\/80,
+html.theme-light .bg-slate-900\/90,
+html.theme-light .bg-slate-900\/95,
+html.theme-light .bg-slate-950\/40,
+html.theme-light .bg-slate-950\/10,
+html.theme-light .bg-slate-800,
+html.theme-light .bg-black {
+  background-color: #FFFFFF !important;
+}
+
+html.theme-light [class*="text-slate-"] {
+  color: #000000 !important;
+}
+
+html.theme-light .bg-slate-900,
+html.theme-light .bg-slate-900\/90,
+html.theme-light .bg-slate-900\/95,
+html.theme-light .bg-slate-950,
+html.theme-light .bg-slate-950\/40,
+html.theme-light .bg-slate-950\/10,
+html.theme-light .bg-slate-950\/80,
+html.theme-light .bg-black,
+html.theme-light .bg-slate-800,
+html.theme-light .bg-slate-900 *,
+html.theme-light .bg-slate-900\/90 *,
+html.theme-light .bg-slate-900\/95 *,
+html.theme-light .bg-slate-950 *,
+html.theme-light .bg-slate-950\/40 *,
+html.theme-light .bg-slate-950\/10 *,
+html.theme-light .bg-slate-950\/80 *,
+html.theme-light .bg-black *,
+html.theme-light .bg-slate-800 * {
+  color: #000000 !important;
+}
+
+html.theme-light .text-white {
+  color: #000000 !important;
+}
+
+.not-working-row {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+}
+html.theme-light .not-working-row {
+  background-color: #dc2626 !important;
+}
+html.theme-light .not-working-row td {
+  color: #FFFFFF !important;
+}
+
+html.theme-light .border-slate-700,
+html.theme-light .border-slate-800,
+html.theme-light .border-slate-900 {
+  border-color: #D1D5DB !important;
+}
+
+html.theme-light .shadow-slate-950\/20,
+html.theme-light .shadow-slate-950\/40,
+html.theme-light .shadow-slate-950\/80,
+html.theme-light .shadow-slate-900\/90 {
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+html.theme-dark .bg-white,
+html.theme-dark .bg-slate-100,
+html.theme-dark .bg-slate-200 {
+  background-color: #000000 !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #121212;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 107, 0, 0.35);
+  border-radius: 9999px;
+}
+
+.glass-card {
+  background: rgba(30, 30, 30, 0.82);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 107, 0, 0.18);
+}
+
+.neon-border {
+  border: 1px solid rgba(255, 107, 0, 0.35);
+  box-shadow: 0 0 60px rgba(255, 107, 0, 0.14);
+}
