@@ -23,31 +23,55 @@ const ExcelDevices = () => {
 
   const loadExcelFiles = async () => {
     setLoadingFiles(true);
-    try {
-      const response = await api.get('/excel/files');
-      setExcelFiles(response.data.files || []);
-    } catch (error) {
-      console.error('Failed to load Excel files:', error);
-    } finally {
-      setLoadingFiles(false);
+    let lastError;
+
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const response = await api.get('/excel/files');
+        setExcelFiles(response.data.files || []);
+        return;
+      } catch (error) {
+        lastError = error;
+        const status = error.response?.status;
+        const shouldRetry = !status || status === 503 || status >= 500;
+        if (attempt === 3 || !shouldRetry) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
     }
+
+    console.error('Failed to load Excel files:', lastError);
+    setLoadingFiles(false);
   };
 
   const loadDevices = async (fileId = '', search = '') => {
     setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (fileId) params.append('fileId', fileId);
-      if (search) params.append('search', search);
+    let lastError;
 
-      const response = await api.get(`/excel/devices?${params}`);
-      setDevices(response.data.devices || []);
-    } catch (error) {
-      console.error('Failed to load imported devices:', error);
-      toast.error('Failed to load imported devices');
-    } finally {
-      setLoading(false);
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const params = new URLSearchParams();
+        if (fileId) params.append('fileId', fileId);
+        if (search) params.append('search', search);
+
+        const response = await api.get(`/excel/devices?${params}`);
+        setDevices(response.data.devices || []);
+        return;
+      } catch (error) {
+        lastError = error;
+        const status = error.response?.status;
+        const shouldRetry = !status || status === 503 || status >= 500;
+        if (attempt === 3 || !shouldRetry) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
     }
+
+    console.error('Failed to load imported devices:', lastError);
+    toast.error('Failed to load imported devices. Please try again in a moment.');
+    setLoading(false);
   };
 
   const handleFileChange = (fileId) => {
@@ -251,16 +275,16 @@ const ExcelDevices = () => {
             <table className="w-full min-w-[1400px] border-collapse text-sm text-slate-200">
               <thead>
                 <tr className="border-b border-slate-700 text-left text-xs uppercase tracking-wide text-slate-400">
-                  <th className="px-4 py-3">MPIT / Device ID</th>
-                  <th className="px-4 py-3">Tag ID</th>
-                  <th className="px-4 py-3">Serial Number</th>
-                  <th className="px-4 py-3">Brand & Model</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Current User</th>
-                  <th className="px-4 py-3">Department</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Source File</th>
-                  <th className="px-4 py-3">Actions</th>
+                  <th className="px-3 py-2">MPIT / Device ID</th>
+                  <th className="px-3 py-2">Tag ID</th>
+                  <th className="px-3 py-2">Serial Number</th>
+                  <th className="px-3 py-2">Brand & Model</th>
+                  <th className="px-3 py-2">Category</th>
+                  <th className="px-3 py-2">Current User</th>
+                  <th className="px-3 py-2">Department</th>
+                  <th className="px-3 py-2">Status</th>
+                  <th className="px-3 py-2">Source File</th>
+                  <th className="px-3 py-2">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -269,26 +293,26 @@ const ExcelDevices = () => {
                     key={device._id || idx}
                     className="border-b border-slate-800 transition hover:bg-slate-950/50"
                   >
-                    <td className="px-4 py-3 font-medium text-slate-100">
+                    <td className="px-3 py-2 font-medium text-slate-100">
                       {device.mpitNumber || '—'}
                     </td>
-                    <td className="px-4 py-3 text-slate-300">{device.tagId || '—'}</td>
-                    <td className="px-4 py-3 text-slate-300">{device.serialNumber || '—'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2 text-slate-300">{device.tagId || '—'}</td>
+                    <td className="px-3 py-2 text-slate-300">{device.serialNumber || '—'}</td>
+                    <td className="px-3 py-2">
                       <div className="text-slate-100">
                         {device.brand && <span>{device.brand}</span>}
                         {device.model && <span className="text-slate-400"> {device.model}</span>}
                       </div>
                       {!device.brand && !device.model && <span className="text-slate-500">—</span>}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2">
                       <span className="inline-block rounded-full bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200">
                         {device.category || 'Uncategorized'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-300">{device.currentUser || '—'}</td>
-                    <td className="px-4 py-3 text-slate-300">{device.department || '—'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2 text-slate-300">{device.currentUser || '—'}</td>
+                    <td className="px-3 py-2 text-slate-300">{device.department || '—'}</td>
+                    <td className="px-3 py-2">
                       <span
                         className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${
                           device.status?.toLowerCase().includes('working') ||
@@ -305,8 +329,8 @@ const ExcelDevices = () => {
                         {device.status || 'Unknown'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 truncate text-slate-400 max-w-[120px]">{device.sourceFile || '—'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2 truncate text-slate-400 max-w-[120px]">{device.sourceFile || '—'}</td>
+                    <td className="px-3 py-2">
                       <div className="flex gap-2">
                         <button
                           onClick={() => openEditModal(device)}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 // Maintenance.jsx
@@ -44,6 +45,7 @@ const initialState = {
 };
 
 const Maintenance = () => {
+  const navigate = useNavigate();
   const [form, setForm] = useState(initialState);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
@@ -160,6 +162,7 @@ const Maintenance = () => {
       console.log('Maintenance create response:', resp.data);
       setSuccess(resp.data?.message || 'Maintenance record created.');
       setForm(initialState);
+      navigate('/reports');
     } catch (err) {
       console.error('Maintenance submit error:', err);
       setError(err.response?.data?.message || err.message || 'Failed to submit');
@@ -189,7 +192,7 @@ const Maintenance = () => {
                 <input
                   value={form.deviceDetails.assetId}
                   onChange={(e) => updateSection('deviceDetails', 'assetId', e.target.value)}
-                  className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                  className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                   placeholder="ASSET-001"
                 />
                 {fetchingAsset && (
@@ -202,7 +205,7 @@ const Maintenance = () => {
               <input
                 value={form.deviceDetails.assetName}
                 onChange={(e) => updateSection('deviceDetails', 'assetName', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="Laptop"
               />
             </label>
@@ -211,7 +214,7 @@ const Maintenance = () => {
               <input
                 value={form.deviceDetails.deviceType}
                 onChange={(e) => updateSection('deviceDetails', 'deviceType', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="Electronics"
               />
             </label>
@@ -220,7 +223,7 @@ const Maintenance = () => {
               <input
                 value={form.deviceDetails.brand}
                 onChange={(e) => updateSection('deviceDetails', 'brand', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="Lenovo"
               />
             </label>
@@ -229,7 +232,7 @@ const Maintenance = () => {
               <input
                 value={form.deviceDetails.model}
                 onChange={(e) => updateSection('deviceDetails', 'model', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="ThinkPad X1"
               />
             </label>
@@ -238,7 +241,7 @@ const Maintenance = () => {
               <input
                 value={form.deviceDetails.serialNumber}
                 onChange={(e) => updateSection('deviceDetails', 'serialNumber', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="SN-123456"
               />
             </label>
@@ -254,7 +257,7 @@ const Maintenance = () => {
               <input
                 value={form.employeeDetails.employeeId}
                 onChange={(e) => updateSection('employeeDetails', 'employeeId', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="EMP-12345"
               />
             </label>
@@ -263,7 +266,7 @@ const Maintenance = () => {
               <input
                 value={form.employeeDetails.employeeName}
                 onChange={(e) => updateSection('employeeDetails', 'employeeName', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="John Doe"
               />
             </label>
@@ -272,7 +275,7 @@ const Maintenance = () => {
               <input
                 value={form.employeeDetails.department}
                 onChange={(e) => updateSection('employeeDetails', 'department', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="IT"
               />
             </label>
@@ -288,7 +291,7 @@ const Maintenance = () => {
               <input
                 value={form.maintenanceDetails.maintenanceId}
                 onChange={(e) => updateSection('maintenanceDetails', 'maintenanceId', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="MT-0001"
               />
             </label>
@@ -297,7 +300,7 @@ const Maintenance = () => {
               <select
                 value={form.maintenanceDetails.maintenanceType}
                 onChange={(e) => updateSection('maintenanceDetails', 'maintenanceType', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               >
                 <option>Repair</option>
                 <option>Service</option>
@@ -311,7 +314,7 @@ const Maintenance = () => {
                 value={form.maintenanceDetails.problemDescription}
                 onChange={(e) => updateSection('maintenanceDetails', 'problemDescription', e.target.value)}
                 rows={4}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
                 placeholder="Describe the problem"
               />
             </label>
@@ -321,7 +324,7 @@ const Maintenance = () => {
               <select
                 value={form.maintenanceDetails.maintenanceStatus}
                 onChange={(e) => updateSection('maintenanceDetails', 'maintenanceStatus', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               >
                 <option>Pending</option>
                 <option>In Progress</option>
@@ -335,7 +338,7 @@ const Maintenance = () => {
               <select
                 value={form.maintenanceDetails.priority}
                 onChange={(e) => updateSection('maintenanceDetails', 'priority', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               >
                 <option>Low</option>
                 <option>Medium</option>
@@ -354,7 +357,7 @@ const Maintenance = () => {
               <input
                 value={form.vendorDetails.vendorName}
                 onChange={(e) => updateSection('vendorDetails', 'vendorName', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
             <label className="grid gap-2 text-sm text-slate-300">
@@ -362,7 +365,7 @@ const Maintenance = () => {
               <input
                 value={form.vendorDetails.technicianName}
                 onChange={(e) => updateSection('vendorDetails', 'technicianName', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
             <label className="grid gap-2 text-sm text-slate-300">
@@ -370,7 +373,7 @@ const Maintenance = () => {
               <input
                 value={form.vendorDetails.contactNumber}
                 onChange={(e) => updateSection('vendorDetails', 'contactNumber', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
             <label className="grid gap-2 text-sm text-slate-300">
@@ -378,7 +381,7 @@ const Maintenance = () => {
               <input
                 value={form.vendorDetails.companyName}
                 onChange={(e) => updateSection('vendorDetails', 'companyName', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
           </div>
@@ -394,7 +397,7 @@ const Maintenance = () => {
                 type="date"
                 value={form.dates.reportedDate}
                 onChange={(e) => updateSection('dates', 'reportedDate', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
             <label className="grid gap-2 text-sm text-slate-300">
@@ -403,7 +406,7 @@ const Maintenance = () => {
                 type="date"
                 value={form.dates.sentDate}
                 onChange={(e) => updateSection('dates', 'sentDate', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
             <label className="grid gap-2 text-sm text-slate-300">
@@ -412,7 +415,7 @@ const Maintenance = () => {
                 type="date"
                 value={form.dates.expectedReturnDate}
                 onChange={(e) => updateSection('dates', 'expectedReturnDate', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
           </div>
@@ -428,7 +431,7 @@ const Maintenance = () => {
                 rows={3}
                 value={form.notes.remarks}
                 onChange={(e) => updateSection('notes', 'remarks', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
             <label className="grid gap-2 text-sm text-slate-300">
@@ -437,7 +440,7 @@ const Maintenance = () => {
                 rows={3}
                 value={form.notes.additionalNotes}
                 onChange={(e) => updateSection('notes', 'additionalNotes', e.target.value)}
-                className="rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100"
+                className="rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100"
               />
             </label>
           </div>

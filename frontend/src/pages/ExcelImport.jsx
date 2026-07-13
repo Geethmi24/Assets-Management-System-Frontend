@@ -22,15 +22,27 @@ const ExcelImport = () => {
   const loadSavedFiles = async () => {
     setLoadingFiles(true);
     setError('');
-    try {
-      const response = await api.get('/excel/files');
-      setSavedFiles(response.data.files || []);
-    } catch (fetchError) {
-      console.error('Failed to load saved Excel files:', fetchError.response?.data || fetchError);
-      setError('Unable to load saved Excel files.');
-    } finally {
-      setLoadingFiles(false);
+
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const response = await api.get('/excel/files');
+        setSavedFiles(response.data.files || []);
+        return;
+      } catch (fetchError) {
+        lastError = fetchError;
+        const status = fetchError.response?.status;
+        const shouldRetry = !status || status === 503 || status >= 500;
+        if (attempt === 3 || !shouldRetry) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
     }
+
+    console.error('Failed to load saved Excel files:', lastError?.response?.data || lastError);
+    setError('Unable to load saved Excel files. Please try again in a moment.');
+    setLoadingFiles(false);
   };
 
   const loadSavedFileRows = async (fileId) => {
@@ -39,16 +51,27 @@ const ExcelImport = () => {
     setSelectedRows([]);
     setSelectedFile(null);
 
-    try {
-      const response = await api.get(`/excel/files/${fileId}/rows`);
-      setSelectedFile(response.data.file || null);
-      setSelectedRows(response.data.rows?.slice(0, 20) || []);
-    } catch (fetchError) {
-      console.error('Failed to load Excel rows:', fetchError.response?.data || fetchError);
-      setError('Unable to read rows from the selected Excel file.');
-    } finally {
-      setLoadingPreview(false);
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const response = await api.get(`/excel/files/${fileId}/rows`);
+        setSelectedFile(response.data.file || null);
+        setSelectedRows(response.data.rows?.slice(0, 20) || []);
+        return;
+      } catch (fetchError) {
+        lastError = fetchError;
+        const status = fetchError.response?.status;
+        const shouldRetry = !status || status === 503 || status >= 500;
+        if (attempt === 3 || !shouldRetry) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
     }
+
+    console.error('Failed to load Excel rows:', lastError?.response?.data || lastError);
+    setError('Unable to read rows from the selected Excel file. Please try again in a moment.');
+    setLoadingPreview(false);
   };
 
   const handleFileChange = (event) => {
@@ -141,13 +164,13 @@ const ExcelImport = () => {
           </label>
 
           {error && (
-            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
               {error}
             </div>
           )}
 
           {result && (
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
               <p>{result.message}</p>
               <p className="mt-1 font-semibold">Rows inserted: {result.insertedCount}</p>
             </div>
@@ -156,7 +179,7 @@ const ExcelImport = () => {
           <button
             onClick={handleUpload}
             disabled={!file || uploading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-accent px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-hover-orange disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-accent px-3 py-2 text-sm font-semibold text-text-main transition hover:bg-hover-orange disabled:cursor-not-allowed disabled:opacity-50"
           >
             {uploading ? (
               <>

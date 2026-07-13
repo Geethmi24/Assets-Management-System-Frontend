@@ -23,21 +23,24 @@ const DeviceHistoryPage = () => {
   }, []);
 
   const [changeHistory, setChangeHistory] = React.useState([]);
+  const [assetAssignments, setAssetAssignments] = React.useState([]);
 
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const [historyRes, assetsRes, devicesRes, changesRes] = await Promise.all([
+      const [historyRes, assetsRes, devicesRes, changesRes, assignmentsRes] = await Promise.all([
         api.get('/device-history'),
         api.get('/assets'),
         api.get('/network'),
-        api.get('/change-history')
+        api.get('/change-history'),
+        api.get('/assets/assignments'),
       ]);
 
       setAllHistory(historyRes.data);
       setAssets(assetsRes.data);
       setDevices(devicesRes.data);
       setChangeHistory(changesRes.data || []);
+      setAssetAssignments(assignmentsRes.data || []);
     } catch (error) {
       console.error('Error loading data:', error);
       toast.error('Failed to load data');
@@ -252,6 +255,51 @@ const DeviceHistoryPage = () => {
           </div>
         )}
       </div>
+
+          {/* Assignment Records */}
+          <div className="rounded-3xl border border-slate-700 bg-slate-950/80 p-6 mt-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-slate-100">Assignment Records</h3>
+            </div>
+
+            {assetAssignments.length === 0 ? (
+              <div className="text-center py-6 text-slate-400">No assignment records found</div>
+            ) : (
+              <div className="space-y-3 max-h-64 overflow-y-auto mb-4">
+                {assetAssignments.filter(a => {
+                  if (!filters.assetId) return true;
+                  const selected = assets.find(as => as._id === filters.assetId);
+                  if (!selected) return true;
+                  return (a.asset && (a.asset.assetId === selected.mpitNumber || a.asset.assetId === String(selected._id)));
+                }).map((rec) => (
+                  <div key={rec._id} className="border border-slate-700 rounded-2xl bg-slate-900/50 p-3">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p className="text-xs text-slate-500">Asset Assignment</p>
+                        <p className="font-medium text-slate-100">{rec.asset?.name || rec.asset?.assetId || 'Unknown asset'}</p>
+                        <p className="text-xs text-slate-400">{rec.asset?.assetId || ''} • {new Date(rec.assignment?.assignedDate || rec.createdAt).toLocaleString()}</p>
+                      </div>
+                      <div className="text-sm text-slate-300 text-right">
+                        <p className="font-medium text-slate-100">{rec.currentEmployee?.fullName}</p>
+                        <p className="text-xs text-slate-400">Assigned by {rec.assignment?.assignedBy || 'System'}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div className="bg-slate-900/30 p-2 rounded">
+                        <p className="text-xs text-slate-500 mb-1">Before</p>
+                        <pre className="text-xs text-slate-300 whitespace-pre-wrap max-h-36 overflow-auto">{JSON.stringify(rec.previousEmployee || { message: 'Unassigned' }, null, 2)}</pre>
+                      </div>
+                      <div className="bg-slate-900/30 p-2 rounded">
+                        <p className="text-xs text-slate-500 mb-1">After</p>
+                        <pre className="text-xs text-slate-300 whitespace-pre-wrap max-h-36 overflow-auto">{JSON.stringify(rec.currentEmployee || {}, null, 2)}</pre>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
       {/* Results */}
       <div className="rounded-3xl border border-slate-700 bg-slate-950/80 p-6">

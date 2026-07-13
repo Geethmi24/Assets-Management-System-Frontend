@@ -346,6 +346,7 @@ const Employees = () => {
 
   const startAddEmployee = () => {
     setEditingEmployee(null);
+    setEditedExcelRow(null);
     reset(emptyEmployee);
     // refresh categories (companies/divisions) so the company dropdown is up-to-date
     try {
@@ -473,6 +474,23 @@ const Employees = () => {
   const onSubmit = async (data) => {
     setSaving(true);
     try {
+      if (editedExcelRow) {
+        const payload = { ...data };
+        delete payload.confirmPassword;
+        delete payload.photo;
+        delete payload.password;
+
+        const response = await api.patch(`/excel/devices/${editedExcelRow._id}`, payload);
+        const updatedRow = response.data?.device || response.data;
+
+        setExcelRows((prev) => prev.map((row) => (row._id === updatedRow._id ? { ...row, ...updatedRow } : row)));
+        setDetailExcelRow(null);
+        toast.success('Excel imported employee updated successfully');
+        setEditedExcelRow(null);
+        clearForm();
+        return;
+      }
+
       const formData = new FormData();
       const payload = { ...data };
 
@@ -510,7 +528,6 @@ const Employees = () => {
 
       const response = await request;
       const savedEmployee = response.data;
-      const isExcelSource = !!editedExcelRow;
 
       if (editingEmployee) {
         setEmployees((prev) => prev.map((item) => (item._id === savedEmployee._id ? savedEmployee : item)));
@@ -520,11 +537,6 @@ const Employees = () => {
         toast.success('Employee created successfully');
         setRecentlyCreated(savedEmployee);
         setSearchTerm(savedEmployee.fullName);
-        if (isExcelSource) {
-          setSavedExcelDetails({ sourceRow: editedExcelRow, savedEmployee });
-          setExcelRows([]);
-        }
-        // reveal the created summary under the directory
         setTimeout(() => {
           const el = document.querySelector('#recently-created-card');
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -621,72 +633,42 @@ const Employees = () => {
           </div>
 
 
-          {savedExcelDetails ? (
-            <div id="saved-excel-details" className="mt-6 rounded-3xl border border-emerald-500/20 bg-emerald-950/80 p-6 text-slate-100">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">Saved Excel details</h2>
-                  <p className="mt-1 text-sm text-slate-300">Only the edited and saved record is shown here. Use the link to stay on the same page.</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href="/employees#saved-excel-details"
-                    className="inline-flex items-center rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
-                  >
-                    View on this page
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSavedExcelDetails(null);
-                      setSearchTerm('');
-                    }}
-                    className="inline-flex items-center rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-slate-200 transition hover:bg-slate-800"
-                  >
-                    Back to search
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {Object.entries({ ...savedExcelDetails.sourceRow, ...savedExcelDetails.savedEmployee })
-                  .filter(([, value]) => String(value ?? '').trim() !== '')
-                  .map(([key, value]) => (
-                    <div key={key} className="rounded-2xl border border-slate-700 bg-slate-950/90 p-4">
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500">{key}</p>
-                      <p className="mt-2 text-slate-100">{String(value)}</p>
-                    </div>
-                  ))}
+          <div className="mt-6 overflow-x-auto rounded-3xl border border-slate-800 bg-slate-950/80 p-4 text-slate-300">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-white">Employee search results for {searchTerm}</h2>
+                <p className="text-sm text-slate-400">Search results are split into recently added employees and imported Excel employees.</p>
               </div>
             </div>
-          ) : (
-            <div className="mt-6 overflow-x-auto rounded-3xl border border-slate-800 bg-slate-950/80 p-4 text-slate-300">
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">Employee search results for {searchTerm}</h2>
-                  <p className="text-sm text-slate-400">Use the actions below to view, edit, or delete employee records from the database.</p>
-                </div>
-              </div>
 
-              {!showSearchResults ? (
-                <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/80 p-8 text-center text-slate-400">Enter a name, ID, or email in the search box to find employees.</div>
-              ) : tableLoading ? (
-                <div className="text-center py-10 text-slate-500">Loading employees...</div>
-              ) : (
-                <>
+            {!showSearchResults ? (
+              <div className="mt-6 rounded-3xl border border-slate-800 bg-slate-950/80 p-8 text-center text-slate-400">Enter a username, name, ID, or email in the search box to find employees.</div>
+            ) : tableLoading ? (
+              <div className="text-center py-10 text-slate-500">Loading employees...</div>
+            ) : (
+              <div className="space-y-8">
+                <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-4">
+                  <div className="mb-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-white">Recently Added Employees</h3>
+                      <p className="text-sm text-slate-400">Records created through the Add Employee form.</p>
+                    </div>
+                    <div className="text-sm text-slate-400">{matchingEmployees.length} result{matchingEmployees.length === 1 ? '' : 's'}</div>
+                  </div>
+
                   {matchingEmployees.length === 0 ? (
-                    <div className="text-center py-10 text-slate-500">No employees found matching your search.</div>
+                    <div className="rounded-2xl border border-slate-800 bg-slate-950/80 px-3 py-3 text-sm text-slate-500">No recently added employees matched this search.</div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="min-w-full divide-y divide-slate-800 text-left text-sm text-slate-300">
                         <thead>
                           <tr>
-                            <th className="px-4 py-3 font-medium text-slate-400">ID</th>
-                            <th className="px-4 py-3 font-medium text-slate-400">Name</th>
-                            <th className="px-4 py-3 font-medium text-slate-400">Department</th>
-                            <th className="px-4 py-3 font-medium text-slate-400">Role</th>
-                            <th className="px-4 py-3 font-medium text-slate-400">Asset Status</th>
-                            <th className="px-4 py-3 font-medium text-slate-400">Actions</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">ID</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Name</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Department</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Role</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Asset Status</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800">
@@ -738,86 +720,88 @@ const Employees = () => {
                       </table>
                     </div>
                   )}
+                </div>
 
-                  {excelRows.length > 0 && (
-                    <div className="mt-10 rounded-3xl border border-slate-800 bg-slate-950/80 p-4 text-slate-300">
-                      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <h2 className="text-lg font-semibold text-white">Imported Excel rows matching {searchTerm}</h2>
-                          <p className="text-sm text-slate-400">All imported Excel records for the same employee name are shown below.</p>
-                        </div>
-                        <div className="text-sm text-slate-400">{excelRows.length} record{excelRows.length !== 1 ? 's' : ''}</div>
-                      </div>
+                <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-4">
+                  <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-white">Excel Imports</h3>
+                      <p className="text-sm text-slate-400">Employee records imported from Excel files and stored separately.</p>
+                    </div>
+                    <div className="text-sm text-slate-400">{excelRows.length} record{excelRows.length !== 1 ? 's' : ''}</div>
+                  </div>
 
-                      <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-800 text-left text-sm text-slate-300">
-                          <thead>
-                            <tr>
-                              <th className="px-4 py-3 font-medium text-slate-400">Name</th>
-                              <th className="px-4 py-3 font-medium text-slate-400">Employee ID</th>
-                              <th className="px-4 py-3 font-medium text-slate-400">Email</th>
-                              <th className="px-4 py-3 font-medium text-slate-400">Department</th>
-                              <th className="px-4 py-3 font-medium text-slate-400">Position</th>
-                              <th className="px-4 py-3 font-medium text-slate-400">Asset</th>
-                              <th className="px-4 py-3 font-medium text-slate-400">Actions</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-800">
-                            {excelRows.map((row) => {
-                              const mapped = mapExcelRowToEmployee(row);
-                              return (
-                                <tr key={row._id} className="transition hover:bg-slate-900/70">
-                                  <td className="px-4 py-4 font-semibold text-white">{mapped.fullName || '—'}</td>
-                                  <td className="px-4 py-4">{mapped.employeeId || '—'}</td>
-                                  <td className="px-4 py-4">{mapped.email || '—'}</td>
-                                  <td className="px-4 py-4">{mapped.department || '—'}</td>
-                                  <td className="px-4 py-4">{mapped.position || '—'}</td>
-                                  <td className="px-4 py-4">{mapped.assignedAsset || '—'}</td>
-                                  <td className="px-4 py-4">
-                                    <div className="flex flex-wrap gap-2">
-                                      <button
-                                        type="button"
-                                        onClick={() => viewExcelRow(row)}
-                                        className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200 transition hover:bg-slate-800"
-                                      >
-                                        <FiEye className="h-4 w-4" /> View
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => editExcelRow(row)}
-                                        className="inline-flex items-center gap-2 rounded-full border border-orange-500 bg-orange-500/10 px-3 py-2 text-xs text-orange-300 transition hover:bg-orange-500/20"
-                                      >
-                                        <FiEdit2 className="h-4 w-4" /> Create
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => deleteExcelRow(row)}
-                                        disabled={rowDeletingId === row._id}
-                                        className="inline-flex items-center gap-2 rounded-full border border-red-500 bg-red-500/10 px-3 py-2 text-xs text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
-                                      >
-                                        <FiTrash2 className="h-4 w-4" /> {rowDeletingId === row._id ? 'Deleting...' : 'Delete'}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => assignExcelRowAsset(row)}
-                                        className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300 transition hover:bg-emerald-500/20"
-                                      >
-                                        <FiCheckCircle className="h-4 w-4" /> Assign
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
+                  {excelRows.length === 0 ? (
+                    <div className="rounded-2xl border border-slate-800 bg-slate-950/80 px-3 py-3 text-sm text-slate-500">No Excel imported employees matched this search.</div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full divide-y divide-slate-800 text-left text-sm text-slate-300">
+                        <thead>
+                          <tr>
+                            <th className="px-3 py-2 font-medium text-slate-400">Name</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Employee ID</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Email</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Department</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Position</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Asset</th>
+                            <th className="px-3 py-2 font-medium text-slate-400">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800">
+                          {excelRows.map((row) => {
+                            const mapped = mapExcelRowToEmployee(row);
+                            return (
+                              <tr key={row._id} className="transition hover:bg-slate-900/70">
+                                <td className="px-4 py-4 font-semibold text-white">{mapped.fullName || '—'}</td>
+                                <td className="px-4 py-4">{mapped.employeeId || '—'}</td>
+                                <td className="px-4 py-4">{mapped.email || '—'}</td>
+                                <td className="px-4 py-4">{mapped.department || '—'}</td>
+                                <td className="px-4 py-4">{mapped.position || '—'}</td>
+                                <td className="px-4 py-4">{mapped.assignedAsset || '—'}</td>
+                                <td className="px-4 py-4">
+                                  <div className="flex flex-wrap gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => viewExcelRow(row)}
+                                      className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200 transition hover:bg-slate-800"
+                                    >
+                                      <FiEye className="h-4 w-4" /> View
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => editExcelRow(row)}
+                                      className="inline-flex items-center gap-2 rounded-full border border-orange-500 bg-orange-500/10 px-3 py-2 text-xs text-orange-300 transition hover:bg-orange-500/20"
+                                    >
+                                      <FiEdit2 className="h-4 w-4" /> Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => deleteExcelRow(row)}
+                                      disabled={rowDeletingId === row._id}
+                                      className="inline-flex items-center gap-2 rounded-full border border-red-500 bg-red-500/10 px-3 py-2 text-xs text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+                                    >
+                                      <FiTrash2 className="h-4 w-4" /> {rowDeletingId === row._id ? 'Deleting...' : 'Delete'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => assignExcelRowAsset(row)}
+                                      className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300 transition hover:bg-emerald-500/20"
+                                    >
+                                      <FiCheckCircle className="h-4 w-4" /> Assign
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
                   )}
-                </>
-              )}
-            </div>
-          )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {recentlyCreated && (
@@ -846,13 +830,13 @@ const Employees = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold text-white">
-                {editingEmployee ? 'Edit Employee' : editedExcelRow ? 'Create Employee from Excel Record' : 'Add Employee'}
+                {editingEmployee ? 'Edit Employee' : editedExcelRow ? 'Edit Excel Imported Employee' : 'Add Employee'}
               </h2>
               <p className="mt-1 text-sm text-slate-400">
                 {editingEmployee
                   ? 'Update employee profile, asset assignment, and permissions.'
                   : editedExcelRow
-                  ? 'Review and save the imported Excel record as an employee.'
+                  ? 'Update the imported Excel employee record without affecting the Recently Added Employees list.'
                   : 'Capture new employee details and assign assets in one modern form.'}
               </p>
             </div>
@@ -873,7 +857,7 @@ const Employees = () => {
                   Employee ID
                   <input
                     {...register('employeeId', { required: 'Employee ID is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.employeeId ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.employeeId ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder="EMP-1234"
                   />
                   {errors.employeeId && <span className="text-xs text-red-400">{errors.employeeId.message}</span>}
@@ -883,7 +867,7 @@ const Employees = () => {
                   Full Name
                   <input
                     {...register('fullName', { required: 'Full name is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.fullName ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.fullName ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder="Ayesha Kamal"
                   />
                   {errors.fullName && <span className="text-xs text-red-400">{errors.fullName.message}</span>}
@@ -894,7 +878,7 @@ const Employees = () => {
                     NIC Number
                     <input
                       {...register('nicNumber', { required: 'NIC number is required' })}
-                      className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.nicNumber ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                      className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.nicNumber ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                       placeholder="123456789V"
                     />
                     {errors.nicNumber && <span className="text-xs text-red-400">{errors.nicNumber.message}</span>}
@@ -908,7 +892,7 @@ const Employees = () => {
                         required: 'Email is required',
                         pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email' },
                       })}
-                      className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.email ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                      className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.email ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                       placeholder="ayesha@example.com"
                     />
                     {errors.email && <span className="text-xs text-red-400">{errors.email.message}</span>}
@@ -920,7 +904,7 @@ const Employees = () => {
                     Phone Number
                     <input
                       {...register('phone', { required: 'Phone number is required' })}
-                      className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.phone ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                      className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.phone ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                       placeholder="071 123 4567"
                     />
                     {errors.phone && <span className="text-xs text-red-400">{errors.phone.message}</span>}
@@ -930,7 +914,7 @@ const Employees = () => {
                     Address
                     <input
                       {...register('address', { required: 'Address is required' })}
-                      className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.address ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                      className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.address ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                       placeholder="No. 24, Galle Road, Colombo"
                     />
                     {errors.address && <span className="text-xs text-red-400">{errors.address.message}</span>}
@@ -942,7 +926,7 @@ const Employees = () => {
                     Gender
                     <select
                       {...register('gender')}
-                      className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                      className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     >
                       {genderOptions.map((item) => (
                         <option key={item} value={item} className="bg-slate-950">
@@ -957,7 +941,7 @@ const Employees = () => {
                     <input
                       type="date"
                       {...register('dateOfBirth', { required: 'Date of birth is required' })}
-                      className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.dateOfBirth ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                      className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.dateOfBirth ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     />
                     {errors.dateOfBirth && <span className="text-xs text-red-400">{errors.dateOfBirth.message}</span>}
                   </label>
@@ -969,7 +953,7 @@ const Employees = () => {
                     type="file"
                     accept="image/*"
                     {...register('photo')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400 file:mr-4 file:rounded-full file:border-0 file:bg-orange-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-black"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400 file:mr-4 file:rounded-full file:border-0 file:bg-orange-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-black"
                   />
                 </label>
               </div>
@@ -982,7 +966,7 @@ const Employees = () => {
                   Company
                   <select
                     {...register('company', { required: 'Company is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.company ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.company ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                   >
                     <option value="" className="bg-slate-950">Select company</option>
                     {companies.map((company) => (
@@ -1006,7 +990,7 @@ const Employees = () => {
                       },
                     })}
                     disabled={!selectedCompany}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.division ? 'border-red-500' : 'border-slate-700 bg-black/80'} ${!selectedCompany ? 'cursor-not-allowed opacity-60' : ''}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.division ? 'border-red-500' : 'border-slate-700 bg-black/80'} ${!selectedCompany ? 'cursor-not-allowed opacity-60' : ''}`}
                   >
                     <option value="" className="bg-slate-950">
                       {selectedCompany ? 'Select division' : 'Select a company first'}
@@ -1024,7 +1008,7 @@ const Employees = () => {
                   Department
                   <input
                     {...register('department', { required: 'Department is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.department ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.department ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder="IT"
                   />
                   {errors.department && <span className="text-xs text-red-400">{errors.department.message}</span>}
@@ -1034,7 +1018,7 @@ const Employees = () => {
                   Job Role / Position
                   <input
                     {...register('position', { required: 'Position is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.position ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.position ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder="Asset Coordinator"
                   />
                   {errors.position && <span className="text-xs text-red-400">{errors.position.message}</span>}
@@ -1044,7 +1028,7 @@ const Employees = () => {
                   Branch Location
                   <input
                     {...register('branchLocation', { required: 'Branch location is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.branchLocation ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.branchLocation ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder="Colombo Office"
                   />
                   {errors.branchLocation && <span className="text-xs text-red-400">{errors.branchLocation.message}</span>}
@@ -1056,7 +1040,7 @@ const Employees = () => {
                     <input
                       type="date"
                       {...register('joinDate', { required: 'Join date is required' })}
-                      className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.joinDate ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                      className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.joinDate ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     />
                     {errors.joinDate && <span className="text-xs text-red-400">{errors.joinDate.message}</span>}
                   </label>
@@ -1065,7 +1049,7 @@ const Employees = () => {
                     Employment Type
                     <select
                       {...register('employmentType')}
-                      className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                      className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     >
                       {employmentTypes.map((type) => (
                         <option key={type} value={type} className="bg-slate-950">
@@ -1086,7 +1070,7 @@ const Employees = () => {
                   Assigned Asset
                   <input
                     {...register('assignedAsset')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     placeholder="Laptop - Dell Latitude"
                   />
                 </label>
@@ -1095,7 +1079,7 @@ const Employees = () => {
                   Asset Category
                   <input
                     {...register('assetCategory')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     placeholder="Laptop"
                   />
                 </label>
@@ -1106,7 +1090,7 @@ const Employees = () => {
                     <input
                       type="date"
                       {...register('assetIssueDate')}
-                      className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                      className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     />
                   </label>
 
@@ -1115,7 +1099,7 @@ const Employees = () => {
                     <input
                       type="date"
                       {...register('assetReturnDate')}
-                      className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                      className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     />
                   </label>
                 </div>
@@ -1124,7 +1108,7 @@ const Employees = () => {
                   Asset Condition
                   <input
                     {...register('assetCondition')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     placeholder="New / Good / Fair"
                   />
                 </label>
@@ -1134,7 +1118,7 @@ const Employees = () => {
                   <textarea
                     rows="3"
                     {...register('warrantyDetails')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                     placeholder="Warranty expires 2027"
                   />
                 </label>
@@ -1143,7 +1127,7 @@ const Employees = () => {
                   Asset Status
                   <select
                     {...register('assetStatus')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                   >
                     {assetStatusOptions.map((status) => (
                       <option key={status} value={status} className="bg-slate-950">
@@ -1164,7 +1148,7 @@ const Employees = () => {
                   Username
                   <input
                     {...register('username', { required: 'Username is required' })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.username ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.username ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder="ayesha.kamal"
                   />
                   {errors.username && <span className="text-xs text-red-400">{errors.username.message}</span>}
@@ -1178,7 +1162,7 @@ const Employees = () => {
                       required: editingEmployee ? false : 'Password is required',
                       minLength: editingEmployee ? 0 : { value: 6, message: 'Password must be at least 6 characters' },
                     })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.password ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.password ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder={editingEmployee ? 'Leave empty to keep current password' : 'Enter a password'}
                   />
                   {errors.password && <span className="text-xs text-red-400">{errors.password.message}</span>}
@@ -1195,7 +1179,7 @@ const Employees = () => {
                         return true;
                       },
                     })}
-                    className={`rounded-2xl border px-4 py-3 text-white outline-none transition focus:border-orange-400 ${errors.confirmPassword ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
+                    className={`rounded-2xl border px-3 py-2 text-white outline-none transition focus:border-orange-400 ${errors.confirmPassword ? 'border-red-500' : 'border-slate-700 bg-black/80'}`}
                     placeholder={editingEmployee ? 'Confirm new password' : 'Confirm password'}
                   />
                   {errors.confirmPassword && <span className="text-xs text-red-400">{errors.confirmPassword.message}</span>}
@@ -1205,7 +1189,7 @@ const Employees = () => {
                   User Role
                   <select
                     {...register('role')}
-                    className="rounded-2xl border border-slate-700 bg-black/80 px-4 py-3 text-white outline-none transition focus:border-orange-400"
+                    className="rounded-2xl border border-slate-700 bg-black/80 px-3 py-2 text-white outline-none transition focus:border-orange-400"
                   >
                     {roleOptions.map((role) => (
                       <option key={role} value={role} className="bg-slate-950">
@@ -1228,7 +1212,7 @@ const Employees = () => {
                 {editingEmployee
                   ? 'Update Employee'
                   : editedExcelRow
-                  ? 'Save Imported Employee'
+                  ? 'Save Excel Changes'
                   : 'Create Employee'}
               </button>
               {(editingEmployee || editedExcelRow) && (

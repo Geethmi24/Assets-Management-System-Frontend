@@ -168,34 +168,54 @@ const AssetList = () => {
     toast.success('Selected row removed from the current Excel preview.');
   };
 
-  const searchAssets = async (query) => {
+    const searchAssets = async (query) => {
     setAssetSearchQuery(query);
     setAssetSearchError('');
 
     if (!query.trim()) {
       setAssetSearchResults([]);
-        setExcelSearchResults([]);
+      setExcelSearchResults([]);
       return;
     }
 
     setAssetSearchLoading(true);
     try {
-        const response = await api.get('/assets/search-combined', { params: { search: query } });
-        if (response.data.success) {
-          setAssetSearchResults(response.data.assets || []);
-          setExcelSearchResults(response.data.excelDevices || []);
-        } else {
-          setAssetSearchResults([]);
-          setExcelSearchResults([]);
-        }
+      const response = await api.get('/assets/search-combined', { params: { search: query } });
+      if (response.data.success) {
+        const assets = Array.isArray(response.data.assets) ? response.data.assets : [];
+        const excelDevices = Array.isArray(response.data.excelDevices) ? response.data.excelDevices : [];
+        setAssetSearchResults(assets);
+        setExcelSearchResults(excelDevices);
+      } else {
+        setAssetSearchResults([]);
+        setExcelSearchResults([]);
+      }
     } catch (error) {
       console.error('Asset search failed', error);
       setAssetSearchError('Unable to search assets right now.');
       toast.error('Failed to query persisted assets');
-        setAssetSearchResults([]);
-        setExcelSearchResults([]);
+      setAssetSearchResults([]);
+      setExcelSearchResults([]);
     } finally {
       setAssetSearchLoading(false);
+    }
+  };
+
+  const handleEditPersistedAsset = async (asset) => {
+    const nextValue = window.prompt('Edit device name', asset.name || '');
+    if (nextValue === null) return;
+
+    try {
+      const response = await api.patch(`/assets/search-edit/${asset._id}`, {
+        name: nextValue.trim(),
+        currentUser: asset.currentUser || '',
+        category: asset.category || '',
+        status: asset.status || '',
+      });
+      toast.success('Persisted asset updated successfully.');
+      setAssetSearchResults((prev) => prev.map((item) => (item._id === asset._id ? response.data : item)));
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to update persisted asset');
     }
   };
 
@@ -223,7 +243,7 @@ const AssetList = () => {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_auto]">
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-200">
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200">
               <Search className="h-4 w-4 text-slate-400" />
               <input
                 type="search"
@@ -254,13 +274,13 @@ const AssetList = () => {
             </div>
 
             {assetSearchError ? (
-              <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
                 {assetSearchError}
               </div>
             ) : assetSearchLoading ? (
-              <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-400">Loading persisted assets…</div>
+              <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-400">Loading persisted assets…</div>
             ) : assetSearchResults.length === 0 ? (
-              <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-400">No persisted asset records matched that search.</div>
+              <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-slate-400">No persisted asset records matched that search.</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm text-slate-100">
@@ -277,14 +297,30 @@ const AssetList = () => {
                     {assetSearchResults.slice(0, 20).map((asset) => (
                       <tr
                         key={asset._id}
-                        onClick={() => navigate(`/assets/${asset._id}`)}
-                        className="cursor-pointer transition hover:bg-slate-900/80"
+                        className="transition hover:bg-slate-900/80"
                       >
                         <td className="border-b border-slate-800 px-3 py-3">{asset.mpitNumber}</td>
                         <td className="border-b border-slate-800 px-3 py-3">{asset.name}</td>
                         <td className="border-b border-slate-800 px-3 py-3">{asset.category}</td>
                         <td className="border-b border-slate-800 px-3 py-3">{asset.status}</td>
-                        <td className="border-b border-slate-800 px-3 py-3 text-slate-400">View details</td>
+                        <td className="border-b border-slate-800 px-3 py-3">
+                          <div className="flex flex-wrap gap-2 text-sm">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/assets/${asset._id}`)}
+                              className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:bg-slate-800"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEditPersistedAsset(asset)}
+                              className="rounded-full border border-blue-500/40 px-3 py-1 text-blue-200 hover:bg-blue-500/10"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -314,14 +350,14 @@ const AssetList = () => {
                       <th className="border-b border-slate-700 px-3 py-3 text-left font-semibold text-slate-400 uppercase">Category</th>
                       <th className="border-b border-slate-700 px-3 py-3 text-left font-semibold text-slate-400 uppercase">User</th>
                       <th className="border-b border-slate-700 px-3 py-3 text-left font-semibold text-slate-400 uppercase">Status</th>
+                      <th className="border-b border-slate-700 px-3 py-3 text-left font-semibold text-slate-400 uppercase">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {excelSearchResults.slice(0, 20).map((device) => (
                       <tr
                         key={device._id}
-                        onClick={() => navigate(`/excel-devices`)}
-                        className="cursor-pointer transition hover:bg-slate-900/80"
+                        className="transition hover:bg-slate-900/80"
                       >
                         <td className="border-b border-slate-800 px-3 py-3 font-medium">{device.mpitNumber || '—'}</td>
                         <td className="border-b border-slate-800 px-3 py-3">{device.tagId || '—'}</td>
@@ -347,6 +383,15 @@ const AssetList = () => {
                             {device.status || 'Unknown'}
                           </span>
                         </td>
+                        <td className="border-b border-slate-800 px-3 py-3">
+                          <button
+                            type="button"
+                            onClick={() => navigate('/excel-devices')}
+                            className="rounded-full border border-slate-700 px-3 py-1 text-sm text-slate-300 hover:bg-slate-800"
+                          >
+                            Manage
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -355,22 +400,22 @@ const AssetList = () => {
             </div>
           )}
         {uploadError && (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
             {uploadError}
           </div>
         )}
 
         {uploadSummary && (
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3">
+            <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-2">
               <p className="text-sm text-slate-400">File</p>
               <p className="mt-2 text-slate-100">{uploadSummary.fileName}</p>
             </div>
-            <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3">
+            <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-2">
               <p className="text-sm text-slate-400">Rows</p>
               <p className="mt-2 text-slate-100">{uploadSummary.rowCount}</p>
             </div>
-            <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-4 py-3">
+            <div className="rounded-2xl border border-slate-700 bg-slate-950/80 px-3 py-2">
               <p className="text-sm text-slate-400">Columns</p>
               <p className="mt-2 text-slate-100">{uploadSummary.columnCount}</p>
             </div>
@@ -386,7 +431,7 @@ const AssetList = () => {
               <p className="mt-1 text-slate-400">Search by MPIT-NO, USER NAME or S/R NO, and filter by device type.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-[1fr_minmax(220px,1fr)_minmax(220px,1fr)]">
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-200">
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200">
                 <Search className="h-4 w-4 text-slate-400" />
                 <input
                   type="search"
@@ -396,7 +441,7 @@ const AssetList = () => {
                   className="w-full bg-transparent text-slate-100 outline-none placeholder:text-slate-500"
                 />
               </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-200">
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200">
                 <label htmlFor="device-filter" className="text-slate-400 text-sm whitespace-nowrap">Select device</label>
                 <select
                   id="device-filter"
@@ -413,7 +458,7 @@ const AssetList = () => {
                   ))}
                 </select>
               </div>
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-200">
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200">
                 <label htmlFor="status-filter" className="text-slate-400 text-sm whitespace-nowrap">Status</label>
                 <select
                   id="status-filter"
@@ -437,7 +482,7 @@ const AssetList = () => {
                       key={`${label}-${index}`}
                       type="button"
                       onClick={() => handleSelectSuggestion(row)}
-                      className="text-left rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 transition hover:border-cyan-500/40 hover:bg-slate-800"
+                      className="text-left rounded-2xl border border-slate-700 bg-slate-900 px-3 py-2 transition hover:border-cyan-500/40 hover:bg-slate-800"
                     >
                       <div className="flex items-center justify-between gap-3 text-sm text-slate-100">
                         <span className="font-medium">{label}</span>

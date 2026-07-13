@@ -33,7 +33,7 @@ const Register = () => {
           <label className="block">
             <span className="text-sm text-text-secondary">Full Name</span>
             <input
-              className="mt-1 w-full rounded-xl border border-cards-gray bg-bg-main px-4 py-3 text-text-main outline-none focus:border-primary-accent"
+              className="mt-1 w-full rounded-xl border border-cards-gray bg-bg-main px-3 py-2 text-text-main outline-none focus:border-primary-accent"
               type="text"
               name="fullName"
               value={form.fullName}
@@ -44,7 +44,7 @@ const Register = () => {
           <label className="block">
             <span className="text-sm text-slate-300">Username</span>
             <input
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none focus:border-emerald-500"
+              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
               type="text"
               name="username"
               value={form.username}
@@ -55,7 +55,7 @@ const Register = () => {
           <label className="block">
             <span className="text-sm text-slate-300">Email</span>
             <input
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none focus:border-emerald-500"
+              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
               type="email"
               name="email"
               value={form.email}
@@ -66,7 +66,7 @@ const Register = () => {
           <label className="block">
             <span className="text-sm text-slate-300">Password</span>
             <input
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none focus:border-emerald-500"
+              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
               type="password"
               name="password"
               value={form.password}

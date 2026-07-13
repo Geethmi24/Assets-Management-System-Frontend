@@ -20,6 +20,7 @@ import {
   Moon,
   Tags,
   Layers,
+  Filter,
 } from 'lucide-react';
 
 const Sidebar = ({ children }) => {
@@ -37,6 +38,7 @@ const Sidebar = ({ children }) => {
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/assets', label: 'Assets Devices', icon: Package },
+    { path: '/assets/filter', label: 'Asset Filter', icon: Filter },
     { path: '/device-catalog', label: 'Device Catalog', icon: Layers },
      { path: '/employees', label: 'Employees', icon: Users },
     { path: '/assets/assign', label: 'Assets Assign', icon: ClipboardList },
@@ -51,8 +53,8 @@ const Sidebar = ({ children }) => {
   ];
 
   return (
-    <div className="flex h-screen bg-bg-main">
-      <div className="w-64 bg-sidebar-dark border-r border-cards-gray">
+    <div className="flex h-screen overflow-hidden bg-bg-main">
+      <div className="flex w-64 flex-col bg-sidebar-dark border-r border-cards-gray">
         <div className="p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -70,7 +72,7 @@ const Sidebar = ({ children }) => {
           </div>
         </div>
 
-        <nav className="px-4 space-y-2">
+        <nav className="flex-1 overflow-y-auto px-4 py-2 space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -78,7 +80,7 @@ const Sidebar = ({ children }) => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                className={`flex w-full items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
                   isActive
                     ? 'bg-primary-accent text-text-main'
                     : 'text-text-secondary hover:bg-cards-gray hover:text-text-main'
@@ -91,7 +93,7 @@ const Sidebar = ({ children }) => {
           })}
         </nav>
 
-        <div className="absolute bottom-0 w-64 p-4 border-t border-cards-gray">
+        <div className="mt-auto border-t border-cards-gray p-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-8 h-8 bg-primary-accent rounded-full flex items-center justify-center text-sm font-semibold text-text-main">
               {user?.fullName?.charAt(0) || 'U'}

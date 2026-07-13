@@ -185,7 +185,7 @@ const AddAsset = () => {
                 value={formData.mpitNumber}
                 onChange={handleChange}
                 placeholder={fetchingMpit ? 'Generating Asset ID…' : 'e.g., MPIT-001'}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
                 readOnly
               />
@@ -204,7 +204,7 @@ const AddAsset = () => {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="e.g., Dell Laptop"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
               />
             </div>
@@ -222,7 +222,7 @@ const AddAsset = () => {
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
               >
                 <option value="">Select Device Type</option>
@@ -248,7 +248,7 @@ const AddAsset = () => {
                 name="brand"
                 value={formData.brand}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
               >
                 <option value="">Select a brand</option>
                 {brands.map((brand) => (
@@ -272,7 +272,7 @@ const AddAsset = () => {
                 name="warrantyCompany"
                 value={formData.warrantyCompany}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
               >
                 <option value="">Select warranty company</option>
                 {warrantyCompanies.map((company) => (
@@ -293,7 +293,7 @@ const AddAsset = () => {
                 name="billCompany"
                 value={formData.billCompany}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
               >
                 <option value="">Select bill company</option>
                 {billCompanies.map((company) => (
@@ -319,7 +319,7 @@ const AddAsset = () => {
                 value={formData.model}
                 onChange={handleChange}
                 placeholder="e.g., XPS 13"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
               />
             </div>
 
@@ -335,7 +335,7 @@ const AddAsset = () => {
                 value={formData.serialNumber}
                 onChange={handleChange}
                 placeholder="e.g., SN123456"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
               />
             </div>
@@ -355,7 +355,7 @@ const AddAsset = () => {
                 value={formData.tagId}
                 onChange={handleChange}
                 placeholder="e.g., TAG-001"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
               />
             </div>
@@ -371,7 +371,7 @@ const AddAsset = () => {
                 name="purchaseDate"
                 value={formData.purchaseDate}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
               />
             </div>
           </div>
@@ -389,7 +389,7 @@ const AddAsset = () => {
                 name="warrantyExpireDate"
                 value={formData.warrantyExpireDate}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
               />
             </div>
 
@@ -403,7 +403,7 @@ const AddAsset = () => {
                 name="condition"
                 value={formData.condition}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
               >
                 <option value="">Select Condition</option>
@@ -427,7 +427,7 @@ const AddAsset = () => {
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition hover:border-slate-600 focus:border-primary-accent focus:ring-2 focus:ring-primary-accent/20"
                 required
               >
                 <option value="">Select Status</option>
@@ -445,14 +445,14 @@ const AddAsset = () => {
             <button
               type="button"
               onClick={() => navigate('/assets')}
-              className="flex-1 rounded-full border border-slate-700 bg-slate-950 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:bg-slate-900"
+              className="flex-1 rounded-full border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-slate-100 transition hover:bg-slate-900"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-primary-accent px-4 py-3 text-sm font-semibold text-text-main transition hover:bg-hover-orange disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-primary-accent px-3 py-2 text-sm font-semibold text-text-main transition hover:bg-hover-orange disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <>

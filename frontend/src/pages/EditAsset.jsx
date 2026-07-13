@@ -145,7 +145,7 @@ const EditAsset = () => {
                         value={String(formValues.currentUser ?? '')}
                         onChange={(event) => handleFieldChange('currentUser', event.target.value)}
                         placeholder="Name of person currently assigned to this device"
-                        className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-blue-500"
+                        className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition focus:border-blue-500"
                       />
                       <p className="text-xs text-slate-500 mt-1">This field shows who the device is currently assigned to.</p>
                     </div>
@@ -164,7 +164,7 @@ const EditAsset = () => {
                             type="text"
                             value={String(value ?? '')}
                             onChange={(event) => handleFieldChange(field, event.target.value)}
-                            className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-blue-500"
+                            className="w-full rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition focus:border-blue-500"
                           />
                         </div>
                       ))}
@@ -242,7 +242,7 @@ const EditAsset = () => {
                   value={assignmentNotes}
                   onChange={(event) => setAssignmentNotes(event.target.value)}
                   placeholder="Example: Assigned to John Doe on 2025-05-20. Device in excellent condition. Includes charger and mouse."
-                  className="flex-1 rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-blue-500 resize-none"
+                  className="flex-1 rounded-2xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 outline-none transition focus:border-blue-500 resize-none"
                 />
               </div>
 

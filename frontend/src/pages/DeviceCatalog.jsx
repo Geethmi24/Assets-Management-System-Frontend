@@ -120,11 +120,11 @@ const DeviceCatalog = () => {
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="rounded-3xl bg-slate-900/95 px-4 py-3 text-slate-200">
+            <div className="rounded-3xl bg-slate-900/95 px-3 py-2 text-slate-200">
               <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Saved devices</p>
               <p className="mt-1 text-lg font-semibold text-white">{assets.length}</p>
             </div>
-            <div className="rounded-3xl bg-slate-900/95 px-4 py-3 text-slate-200">
+            <div className="rounded-3xl bg-slate-900/95 px-3 py-2 text-slate-200">
               <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Imported Excel devices</p>
               <p className="mt-1 text-lg font-semibold text-white">{excelDevices.length}</p>
             </div>
@@ -144,7 +144,7 @@ const DeviceCatalog = () => {
               <select
                 value={selectedCategory}
                 onChange={(event) => setSelectedCategory(event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-slate-100 outline-none focus:border-orange-500"
+                className="mt-2 w-full rounded-2xl border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-orange-500"
               >
                 {categories.map((category) => (
                   <option key={category} value={category} className="bg-slate-950 text-slate-100">
@@ -196,25 +196,25 @@ const DeviceCatalog = () => {
               <table className="w-full min-w-[750px] text-left text-sm text-slate-200">
                 <thead className="border-b border-slate-700 text-slate-400 text-xs uppercase tracking-[0.18em]">
                   <tr>
-                    <th className="px-4 py-3">MPIT</th>
-                    <th className="px-4 py-3">Tag ID</th>
-                    <th className="px-4 py-3">Serial</th>
-                    <th className="px-4 py-3">Brand / Model</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">User</th>
-                    <th className="px-4 py-3">Status</th>
+                    <th className="px-3 py-2">MPIT</th>
+                    <th className="px-3 py-2">Tag ID</th>
+                    <th className="px-3 py-2">Serial</th>
+                    <th className="px-3 py-2">Brand / Model</th>
+                    <th className="px-3 py-2">Category</th>
+                    <th className="px-3 py-2">User</th>
+                    <th className="px-3 py-2">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredSavedDevices.map((device) => (
                     <tr key={device._id} className="border-b border-slate-800 hover:bg-slate-900/80">
-                      <td className="px-4 py-3 text-slate-100">{device.mpitNumber || '—'}</td>
-                      <td className="px-4 py-3">{device.tagId || '—'}</td>
-                      <td className="px-4 py-3">{device.serialNumber || '—'}</td>
-                      <td className="px-4 py-3">{[device.brand, device.model].filter(Boolean).join(' / ') || '—'}</td>
-                      <td className="px-4 py-3">{device.category || '—'}</td>
-                      <td className="px-4 py-3">{device.currentUser || '—'}</td>
-                      <td className="px-4 py-3">{device.status || '—'}</td>
+                      <td className="px-3 py-2 text-slate-100">{device.mpitNumber || '—'}</td>
+                      <td className="px-3 py-2">{device.tagId || '—'}</td>
+                      <td className="px-3 py-2">{device.serialNumber || '—'}</td>
+                      <td className="px-3 py-2">{[device.brand, device.model].filter(Boolean).join(' / ') || '—'}</td>
+                      <td className="px-3 py-2">{device.category || '—'}</td>
+                      <td className="px-3 py-2">{device.currentUser || '—'}</td>
+                      <td className="px-3 py-2">{device.status || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -247,25 +247,25 @@ const DeviceCatalog = () => {
               <table className="w-full min-w-[900px] text-left text-sm text-slate-200">
                 <thead className="border-b border-slate-700 text-slate-400 text-xs uppercase tracking-[0.18em]">
                   <tr>
-                    <th className="px-4 py-3">MPIT</th>
-                    <th className="px-4 py-3">Tag ID</th>
-                    <th className="px-4 py-3">Serial</th>
-                    <th className="px-4 py-3">Brand / Model</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">User</th>
-                    <th className="px-4 py-3">Source</th>
+                    <th className="px-3 py-2">MPIT</th>
+                    <th className="px-3 py-2">Tag ID</th>
+                    <th className="px-3 py-2">Serial</th>
+                    <th className="px-3 py-2">Brand / Model</th>
+                    <th className="px-3 py-2">Category</th>
+                    <th className="px-3 py-2">User</th>
+                    <th className="px-3 py-2">Source</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredImportedDevices.map((device) => (
                     <tr key={device._id} className="border-b border-slate-800 hover:bg-slate-900/80">
-                      <td className="px-4 py-3 text-slate-100">{device.mpitNumber || '—'}</td>
-                      <td className="px-4 py-3">{device.tagId || '—'}</td>
-                      <td className="px-4 py-3">{device.serialNumber || '—'}</td>
-                      <td className="px-4 py-3">{[device.brand, device.model].filter(Boolean).join(' / ') || '—'}</td>
-                      <td className="px-4 py-3">{device.category || '—'}</td>
-                      <td className="px-4 py-3">{device.currentUser || '—'}</td>
-                      <td className="px-4 py-3">{device.sourceFile || 'Excel import'}</td>
+                      <td className="px-3 py-2 text-slate-100">{device.mpitNumber || '—'}</td>
+                      <td className="px-3 py-2">{device.tagId || '—'}</td>
+                      <td className="px-3 py-2">{device.serialNumber || '—'}</td>
+                      <td className="px-3 py-2">{[device.brand, device.model].filter(Boolean).join(' / ') || '—'}</td>
+                      <td className="px-3 py-2">{device.category || '—'}</td>
+                      <td className="px-3 py-2">{device.currentUser || '—'}</td>
+                      <td className="px-3 py-2">{device.sourceFile || 'Excel import'}</td>
                     </tr>
                   ))}
                 </tbody>

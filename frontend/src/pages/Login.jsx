@@ -33,7 +33,7 @@ const Login = () => {
           <label className="block">
             <span className="text-sm text-text-secondary">Email</span>
             <input
-              className="mt-1 w-full rounded-xl border border-cards-gray bg-bg-main px-4 py-3 text-text-main outline-none focus:border-primary-accent"
+              className="mt-1 w-full rounded-xl border border-cards-gray bg-bg-main px-3 py-2 text-text-main outline-none focus:border-primary-accent"
               type="email"
               name="email"
               value={form.email}
@@ -44,7 +44,7 @@ const Login = () => {
           <label className="block">
             <span className="text-sm text-text-secondary">Password</span>
             <input
-              className="mt-1 w-full rounded-xl border border-cards-gray bg-bg-main px-4 py-3 text-text-main outline-none focus:border-primary-accent"
+              className="mt-1 w-full rounded-xl border border-cards-gray bg-bg-main px-3 py-2 text-text-main outline-none focus:border-primary-accent"
               type="password"
               name="password"
               value={form.password}

@@ -315,7 +315,7 @@ const Dashboard = () => {
             </div>
 
             <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-              <label className="flex items-center gap-3 rounded-3xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-200 cursor-pointer transition hover:border-cyan-500/40">
+              <label className="flex items-center gap-3 rounded-3xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 cursor-pointer transition hover:border-cyan-500/40">
                 <input
                   type="file"
                   accept=".xlsx,.xls"
@@ -343,7 +343,7 @@ const Dashboard = () => {
                     <p className="mt-1 text-sm text-slate-400">Search by USER NAME or MPIT-NO, then filter by device.</p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-slate-200">
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200">
                       <Search className="h-4 w-4 text-slate-400" />
                       <input
                         type="search"
@@ -353,7 +353,7 @@ const Dashboard = () => {
                         className="w-full bg-transparent text-slate-100 outline-none placeholder:text-slate-500"
                       />
                     </div>
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-slate-200">
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200">
                       <label htmlFor="device-filter" className="text-slate-400 text-sm whitespace-nowrap">Device</label>
                       <select
                         id="device-filter"

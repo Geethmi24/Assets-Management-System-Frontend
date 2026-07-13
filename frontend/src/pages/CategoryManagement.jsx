@@ -56,8 +56,8 @@ const CategoryManagement = () => {
   // COMPANY HANDLERS
   const handleAddCompany = async (e) => {
     e.preventDefault();
-    if (!companyForm.name.trim() || !companyForm.description.trim()) {
-      toast.error('Company name and description are required');
+    if (!companyForm.name.trim()) {
+      toast.error('Company name is required');
       return;
     }
     setSavingCompany(true);
@@ -368,7 +368,7 @@ const CategoryManagement = () => {
             {/* COMPANY FORM */}
             {activeTab === 'company' && (
               <form onSubmit={handleAddCompany} className="space-y-4">
-                <p className="text-sm text-text-secondary">Enter the company name and description, then click Save Company.</p>
+                <p className="text-sm text-text-secondary">Enter the company name and an optional description, then click Save Company.</p>
                 <div>
                   <label className="block text-sm font-medium text-text-main mb-2">
                     Company Name *
@@ -390,7 +390,6 @@ const CategoryManagement = () => {
                     value={companyForm.description}
                     onChange={(e) => setCompanyForm({ ...companyForm, description: e.target.value })}
                     placeholder="Enter company description"
-                    required
                     className="w-full bg-bg-main border border-cards-gray rounded-lg px-3 py-2 text-text-main placeholder-text-secondary focus:outline-none focus:border-neon-blue"
                     rows="3"
                   />
@@ -398,15 +397,15 @@ const CategoryManagement = () => {
                 <div className="flex flex-col gap-2">
                   <button
                     type="submit"
-                    disabled={savingCompany || !companyForm.name.trim() || !companyForm.description.trim()}
-                    className={`flex-1 bg-neon-blue text-bg-main font-medium py-2 rounded-lg transition-all ${savingCompany || !companyForm.name.trim() || !companyForm.description.trim() ? 'opacity-60 cursor-not-allowed' : 'hover:bg-opacity-80'}`}
+                    disabled={savingCompany || !companyForm.name.trim()}
+                    className={`flex-1 bg-neon-blue text-bg-main font-medium py-2 rounded-lg transition-all ${savingCompany || !companyForm.name.trim() ? 'opacity-60 cursor-not-allowed' : 'hover:bg-opacity-80'}`}
                   >
                     <Plus size={16} className="inline mr-2" />
                     {savingCompany ? 'Saving...' : 'Save Company'}
                   </button>
-                  {(!companyForm.name.trim() || !companyForm.description.trim()) && (
+                  {!companyForm.name.trim() && (
                     <p className="text-sm text-text-secondary">
-                      Fill both Company Name and Description to enable submit.
+                      Enter a company name to enable submit.
                     </p>
                   )}
                   {editingCompanyId && (

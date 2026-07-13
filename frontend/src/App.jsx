@@ -6,6 +6,7 @@ import AssetList from './pages/AssetList';
 import AddAsset from './pages/AddAsset';
 import EditAsset from './pages/EditAsset';
 import AssetDetails from './pages/AssetDetails';
+import AssetFilter from './pages/AssetFilter';
 import Employees from './pages/Employees';
 import Maintenance from './pages/Maintenance';
 import Reports from './pages/Reports';
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
   { path: '/dashboard', element: <ProtectedRoute><MainLayout><Dashboard /></MainLayout></ProtectedRoute> },
   { path: '/assets', element: <ProtectedRoute><MainLayout><AssetList /></MainLayout></ProtectedRoute> },
+  { path: '/assets/filter', element: <ProtectedRoute><MainLayout><AssetFilter /></MainLayout></ProtectedRoute> },
   { path: '/device-catalog', element: <ProtectedRoute><MainLayout><DeviceCatalog /></MainLayout></ProtectedRoute> },
   { path: '/assets/add', element: <ProtectedRoute><MainLayout><AddAsset /></MainLayout></ProtectedRoute> },
   { path: '/assets/assign', element: <ProtectedRoute><MainLayout><AssetAssign /></MainLayout></ProtectedRoute> },
